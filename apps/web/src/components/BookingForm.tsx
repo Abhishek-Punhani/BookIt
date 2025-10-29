@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
 interface Experience {
   _id: string;
@@ -64,12 +65,15 @@ export const BookingForm = ({ experience }: BookingFormProps) => {
       if (response.ok) {
         const data = await response.json();
         setPromoDiscount(data.discount);
+        toast.success(`Promo code applied! ${data.discount}% discount`);
       } else {
-        alert("Invalid promo code");
+        const errorData = await response.json();
+        toast.error(errorData.message || "Invalid promo code");
         setPromoDiscount(0);
       }
     } catch (error) {
       console.error("Error validating promo code:", error);
+      toast.error("Failed to validate promo code");
       setPromoDiscount(0);
     }
   };
@@ -107,11 +111,11 @@ export const BookingForm = ({ experience }: BookingFormProps) => {
         const result = await response.json();
         router.push(`/result?bookingId=${result.bookingId}`);
       } else {
-        alert("Booking failed. Please try again.");
+        toast.error("Booking failed. Please try again.");
       }
     } catch (error) {
       console.error("Error creating booking:", error);
-      alert("An error occurred. Please try again.");
+      toast.error("An error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

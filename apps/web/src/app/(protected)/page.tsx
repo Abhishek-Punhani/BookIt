@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Navbar } from "@/components/Navbar";
+import Link from "next/link";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,8 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, X } from "lucide-react";
+import { authService } from "@/services/authService";
+import { API_CONFIG } from "@/config";
 
 interface Experience {
   _id: string;
@@ -31,7 +33,10 @@ interface Experience {
 }
 
 export default function Home() {
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
@@ -42,6 +47,15 @@ export default function Home() {
     location: "",
   });
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = () => {
+      const authenticated = authService.isAuthenticated();
+      setIsAuthenticated(authenticated);
+      setAuthLoading(false);
+    };
+    checkAuth();
+  }, []);
 
   const fetchExperiences = useCallback(
     async (searchFilters = filters) => {
@@ -59,7 +73,7 @@ export default function Home() {
           params.append("location", searchFilters.location);
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/experiences?${params.toString()}`,
+          `${API_CONFIG.CALC_SERVER}/api/experiences?${params.toString()}`,
           {
             cache: "no-store",
           }
@@ -75,10 +89,6 @@ export default function Home() {
     },
     [filters]
   );
-
-  useEffect(() => {
-    fetchExperiences();
-  }, [fetchExperiences]);
 
   const handleFilterChange = (key: string, value: string) => {
     const newFilters = { ...filters, [key]: value };
@@ -102,10 +112,59 @@ export default function Home() {
     (value) => value !== ""
   ).length;
 
+  useEffect(() => {
+    if (isAuthenticated && !authLoading) {
+      fetchExperiences();
+    }
+  }, [fetchExperiences, isAuthenticated, authLoading]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Show landing page for unauthenticated users
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+        <div className="container mx-auto px-4 py-16">
+          <div className="text-center max-w-4xl mx-auto">
+            <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              Welcome to{" "}
+              <span className="text-blue-600 dark:text-blue-400">BookIt</span>
+            </h1>
+            <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
+              Discover and book amazing travel experiences and activities around
+              the world. Create unforgettable memories with our curated
+              selection of adventures.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/auth/register"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors"
+              >
+                Get Started
+              </Link>
+              <Link
+                href="/auth/login"
+                className="border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 px-8 py-3 rounded-lg font-semibold transition-colors"
+              >
+                Sign In
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show home page for authenticated users
+
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
-
       <main className="container mx-auto px-4 py-8">
         {/* Hero Section */}
         <motion.section
@@ -170,16 +229,19 @@ export default function Home() {
                         Category
                       </label>
                       <Select
-                        value={filters.category}
+                        value={filters.category || "all"}
                         onValueChange={(value) =>
-                          handleFilterChange("category", value)
+                          handleFilterChange(
+                            "category",
+                            value === "all" ? "" : value
+                          )
                         }
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="All categories" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All categories</SelectItem>
+                          <SelectItem value="all">All categories</SelectItem>
                           <SelectItem value="Adventure">Adventure</SelectItem>
                           <SelectItem value="Cultural">Cultural</SelectItem>
                           <SelectItem value="Educational">

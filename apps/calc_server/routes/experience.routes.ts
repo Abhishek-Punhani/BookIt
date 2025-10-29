@@ -6,7 +6,36 @@ const router = Router();
 // GET /experiences - Return list of experiences
 router.get("/experiences", async (req: Request, res: Response) => {
   try {
-    const experiences = await Experience.find({}).select(
+    const { search, category, minPrice, maxPrice, location } = req.query;
+
+    let query: any = {};
+
+    // Search by title or description
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+      ];
+    }
+
+    // Filter by category
+    if (category) {
+      query.category = { $regex: category, $options: 'i' };
+    }
+
+    // Filter by price range
+    if (minPrice || maxPrice) {
+      query.price = {};
+      if (minPrice) query.price.$gte = parseFloat(minPrice as string);
+      if (maxPrice) query.price.$lte = parseFloat(maxPrice as string);
+    }
+
+    // Filter by location
+    if (location) {
+      query.location = { $regex: location, $options: 'i' };
+    }
+
+    const experiences = await Experience.find(query).select(
       "title description price currency duration location images category"
     );
     res.json({

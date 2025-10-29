@@ -1,135 +1,348 @@
-# Turborepo starter
+# BookIt: Experiences & Slots
 
-This Turborepo starter is maintained by the Turborepo core team.
+A fullstack web application for booking travel experiences and activities. Built with Next.js, Express, and MongoDB.
 
-## Using this example
+## Features
 
-Run the following command:
+- **Experience Discovery**: Browse and search through various travel experiences
+- **Slot Booking**: Real-time availability checking and booking
+- **Promo Codes**: Support for discount codes and promotions
+- **Responsive Design**: Mobile-friendly interface with clean UI
+- **Real-time Validation**: Prevent double bookings and validate inputs
 
-```sh
-npx create-turbo@latest
-```
+## Tech Stack
 
-## What's inside?
+### Frontend
 
-This Turborepo includes the following packages/apps:
+- **Framework**: Next.js 16 with TypeScript
+- **Styling**: TailwindCSS
+- **State Management**: React hooks
+- **API Client**: Fetch API
 
-### Apps and Packages
+### Backend
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- **Framework**: Node.js with Express
+- **Database**: MongoDB with Mongoose
+- **Authentication**: JWT (planned)
+- **Validation**: Zod schemas
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### DevOps
 
-### Utilities
+- **Monorepo**: Turborepo
+- **Package Manager**: pnpm
+- **Containerization**: Docker (planned)
 
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## Project Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+travel-mate/
+├── apps/
+│   ├── web/                 # Next.js frontend
+│   └── calc_server/        # Express backend
+├── packages/
+│   ├── eslint-config/       # Shared ESLint config
+│   └── typescript-config/   # Shared TypeScript config
+├── shared/                  # Shared utilities and types
+└── middleware/              # Express middleware
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## Getting Started
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+### Prerequisites
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+- Node.js 18+
+- MongoDB
+- pnpm
 
-### Develop
+### Installation
 
-To develop all apps and packages, run the following command:
+1. Clone the repository:
 
-```
-cd my-turborepo
+   ```bash
+   git clone <repository-url>
+   cd travel-mate
+   ```
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+2. Install dependencies:
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+   ```bash
+   pnpm install
+   ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+3. Set up environment variables:
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+   Create `.env` in the root directory:
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+   ```env
+   # Database
+   DB_URL=mongodb://localhost:27017/bookit
 
-### Remote Caching
+   # JWT Secret
+   JWT_SECRET=your-jwt-secret
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+   # Email (optional)
+   SENDGRID_API_KEY=your-sendgrid-key
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+   # Client URL
+   CLIENT_URL=http://localhost:3000
+   ```
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+4. Start MongoDB service
 
-```
-cd my-turborepo
+5. Seed the database (optional):
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
+   ```bash
+   # Run the calc_server and call the seed endpoint
+   ```
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+### Running the Application
+
+#### Development
+
+Start all services:
+
+```bash
+pnpm run dev
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+Start individual services:
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+```bash
+# Frontend only
+pnpm run dev:web
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+# Backend only
+pnpm run dev:calc
 ```
 
-## Useful Links
+The application will be available at:
 
-Learn more about the power of Turborepo:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+#### Production
+
+Build and start:
+
+```bash
+pnpm run build
+pnpm start
+```
+
+## API Documentation
+
+### Experiences
+
+#### GET /api/experiences
+
+Get all experiences.
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "string",
+      "title": "string",
+      "description": "string",
+      "price": 100,
+      "currency": "USD",
+      "duration": "2 hours",
+      "location": "string",
+      "images": ["string"],
+      "category": "Adventure"
+    }
+  ]
+}
+```
+
+#### GET /api/experiences/:id
+
+Get experience details with available slots.
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "string",
+    "title": "string",
+    "description": "string",
+    "price": 100,
+    "currency": "USD",
+    "duration": "2 hours",
+    "location": "string",
+    "images": ["string"],
+    "category": "Adventure",
+    "maxParticipants": 10,
+    "availableSlots": [
+      {
+        "date": "2025-11-15",
+        "time": "09:00",
+        "available": 8
+      }
+    ]
+  }
+}
+```
+
+### Bookings
+
+#### POST /api/bookings
+
+Create a new booking.
+
+**Request:**
+
+```json
+{
+  "experienceId": "string",
+  "userName": "string",
+  "userEmail": "string",
+  "phone": "string",
+  "participants": 2,
+  "selectedSlot": {
+    "date": "2025-11-15",
+    "time": "09:00"
+  },
+  "promoCode": "SAVE10"
+}
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "bookingId": "string",
+    "bookingReference": "BK1234567890AB",
+    "totalPrice": 200,
+    "discountAmount": 20,
+    "finalPrice": 180,
+    "currency": "USD"
+  }
+}
+```
+
+### Promo Codes
+
+#### POST /api/promo/validate
+
+Validate a promo code.
+
+**Request:**
+
+```json
+{
+  "code": "SAVE10",
+  "totalAmount": 200
+}
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "code": "SAVE10",
+    "discountType": "percentage",
+    "discountValue": 10,
+    "discountAmount": 20,
+    "finalAmount": 180,
+    "description": "10% off on orders over $100"
+  }
+}
+```
+
+## Database Schema
+
+### Experience
+
+- title: String
+- description: String
+- price: Number
+- currency: String
+- duration: String
+- location: String
+- images: [String]
+- category: String
+- maxParticipants: Number
+- availableSlots: [{
+  date: Date,
+  time: String,
+  available: Number,
+  booked: Number
+  }]
+
+### Booking
+
+- experienceId: ObjectId (ref: Experience)
+- userName: String
+- userEmail: String
+- phone: String
+- participants: Number
+- selectedSlot: {
+  date: Date,
+  time: String
+  }
+- totalPrice: Number
+- currency: String
+- promoCode: String
+- discountAmount: Number
+- finalPrice: Number
+- status: String (confirmed/cancelled/pending)
+- bookingReference: String (unique)
+
+### Promo
+
+- code: String (unique, uppercase)
+- discountType: String (percentage/fixed)
+- discountValue: Number
+- maxDiscount: Number
+- minPurchase: Number
+- usageLimit: Number
+- usedCount: Number
+- validFrom: Date
+- validUntil: Date
+- isActive: Boolean
+- description: String
+
+## Deployment
+
+### Environment Variables for Production
+
+```env
+NODE_ENV=production
+DB_URL=mongodb://username:password@host:port/database
+JWT_SECRET=your-production-jwt-secret
+CLIENT_URL=https://yourdomain.com
+SENDGRID_API_KEY=your-sendgrid-key
+```
+
+### Docker Deployment (Planned)
+
+```bash
+# Build images
+docker build -t bookit-web ./apps/web
+docker build -t bookit-api ./apps/calc_server
+
+# Run containers
+docker-compose up
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+MIT License - see LICENSE file for details

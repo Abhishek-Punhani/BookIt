@@ -1,0 +1,21 @@
+{
+  "name": "calc_server",
+  "version": "1.0.0",
+  "description": "Booking server for BookIt application",
+  "main": "server.ts",
+  "scripts": {
+    "dev": "npx tsx watch --require tsconfig-paths/register server.ts",
+    "build": "tsc",
+    "start": "node -r tsconfig-paths/register dist/apps/calc_server/server.js",
+    "seed": "npx tsx --require tsconfig-paths/register utils/seed.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "tsconfig-paths": "^4.2.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6"
+  }
+}
